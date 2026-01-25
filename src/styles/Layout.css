@@ -6,6 +6,4 @@
 
 .app_main {
   flex: 1;
-  width: min(1100px, 92vw);
-  margin: 24px auto;
 }
