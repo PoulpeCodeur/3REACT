@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Search} from 'lucide-react';
-import "../../styles/Header.css";
+import "../styles/Header.css";
 
 export function Header() {
   const [searchQuery, setSearchQuery] = useState('');

@@ -1,4 +1,4 @@
-import { useSearchParams } from 'react-router';
+import { useSearchParams, Link } from 'react-router';
 import { useState, useEffect } from 'react';
 import { searchBooks } from '../services/openlibrary';
 import type { BookSearchResult } from '../types';
@@ -47,43 +47,48 @@ export default function SearchPage() {
       {!loading && books.length > 0 && (
         <div className="books-grid">
           {books.map((book) => (
-            <div key={book.key} className="book-card">
-              {book.cover_i && (
-                <img 
-                  src={`https://covers.openlibrary.org/b/id/${book.cover_i}-M.jpg`}
-                  alt={book.title}
-                  className="book-card-cover"
-                />
-              )}
-              <div className="book-card-content">
-                <h3>{book.title}</h3>
-                {book.author_name && (
-                  <p className="author">
-                    {book.author_name.slice(0, 2).join(', ')}
-                  </p>
+            <article key={book.key} className="book-card">
+              <Link to={`/livre${book.key}`}>
+                {book.cover_i && (
+                  <img 
+                    src={`https://covers.openlibrary.org/b/id/${book.cover_i}-M.jpg`}
+                    alt={book.title}
+                    className="book-cover"
+                    onError={(e) => {
+                      e.currentTarget.src = '../../public/images/sauron.png';
+                    }}
+                  />
                 )}
-                <div className="book-meta">
-                  {book.first_publish_year && (
-                    <span>{book.first_publish_year}</span>
+                <div className="book-card-content">
+                  <h3 className="book-title">{book.title}</h3>
+                  {book.author_name && (
+                    <p className="book-author">
+                      {book.author_name.slice(0, 2).join(', ')}
+                    </p>
                   )}
-                  {book.edition_count && (
-                    <span>{book.edition_count} éditions</span>
+                  <div className="book-meta">
+                    {book.first_publish_year && (
+                      <span>{book.first_publish_year}</span>
+                    )}
+                    {book.edition_count && (
+                      <span>{book.edition_count} éditions</span>
+                    )}
+                  </div>
+                  {book.ratings_average && (
+                    <p className="rating">
+                      ⭐ {book.ratings_average.toFixed(1)} ({book.ratings_count || 0})
+                    </p>
+                  )}
+                  {book.subject && (
+                    <div className="tags">
+                      {book.subject.slice(0, 3).map((tag, idx) => (
+                        <span key={idx} className="tag">{tag}</span>
+                      ))}
+                    </div>
                   )}
                 </div>
-                {book.ratings_average && (
-                  <p className="rating">
-                    ⭐ {book.ratings_average.toFixed(1)} ({book.ratings_count || 0})
-                  </p>
-                )}
-                {book.subject && (
-                  <div className="tags">
-                    {book.subject.slice(0, 3).map((tag, idx) => (
-                      <span key={idx} className="tag">{tag}</span>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
+              </Link>
+            </article>
           ))}
         </div>
       )}

@@ -4,7 +4,7 @@
 }
 
 .header-container {
-  max-width: 1200px;
+  max-width: 1400px;
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -13,7 +13,7 @@
 }
 
 .logo {
-  font-size: 1.25rem;
+  font-size: 2rem;
   font-weight: 700;
   color: #333;
   text-decoration: none;
@@ -67,16 +67,19 @@
 
 .search-button {
   padding: 0.5rem 1.5rem;
-  background-color: #4CAF50;
+  background-color: #c82333;
   color: white;
   border: none;
   border-radius: 4px;
   font-weight: 500;
   cursor: pointer;
+  font-size: 1em;
+  font-family: Poppins, sans-serif;
 }
 
 .search-button:hover {
-  background-color: #45a049;
+  background-color: #a71d2a;
+  transition: 0.3s all;
 }
 
 .nav {
