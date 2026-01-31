@@ -22,3 +22,17 @@ export interface SearchResponse {
   start: number;
   docs: BookSearchResult[];
 }
+
+export interface AdvancedSearchParams {
+  title?: string;
+  author?: string;
+  isbn?: string;
+  subject?: string;
+  publisher?: string;
+  yearFrom?: number;
+  yearTo?: number;
+  language?: string;
+  has_fulltext?: boolean;
+  page?: number;
+  limit?: number;
+}
