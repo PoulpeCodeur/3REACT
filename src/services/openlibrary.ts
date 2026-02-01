@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { SearchResponse } from '../types';
+import type { SearchResponse, WorkDetail, AuthorDetail } from '../types';
 
 const api = axios.create({
   baseURL: 'https://openlibrary.org',
@@ -58,5 +58,19 @@ export async function advancedSearch(params: AdvancedSearchParams): Promise<Sear
   const response = await api.get('/search.json', {
     params: buildAdvancedParams(params),
   });
+  return response.data;
+}
+
+export async function getWork(workId: string): Promise<WorkDetail> {
+  const response = await api.get<WorkDetail>(`/works/${workId}.json`);
+  return response.data;
+}
+
+export async function getAuthor(authorKey: string): Promise<AuthorDetail> {
+  const key = authorKey.startsWith('/authors/')
+    ? `${authorKey}.json`
+    : `/authors/${authorKey}.json`;
+
+  const response = await api.get<AuthorDetail>(key);
   return response.data;
 }

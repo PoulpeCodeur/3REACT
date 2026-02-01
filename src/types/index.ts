@@ -36,3 +36,19 @@ export interface AdvancedSearchParams {
   page?: number;
   limit?: number;
 }
+
+export interface WorkDetail {
+  key: string;
+  title: string;
+  description?: string | { value: string };
+  covers?: number[];
+  subjects?: string[];
+  first_publish_date?: string;
+  authors?: { author: { key: string } }[];
+}
+
+export interface AuthorDetail {
+  key: string;
+  name?: string;
+  personal_name?: string;
+}

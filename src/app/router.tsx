@@ -3,6 +3,7 @@ import { Layout } from "../pages/layout/Layout";
 import { HomePage } from "../pages/HomePage";
 import SearchPage from "../pages/SearchPage";
 import AdvancedSearchPage from "../pages/AdvancedSearchPage";
+import BookPage from "../pages/BookPage"; 
 
 export const router = createBrowserRouter([
   {
@@ -12,7 +13,7 @@ export const router = createBrowserRouter([
       { index: true, element: <HomePage /> },
       { path: "/recherche", element: <SearchPage /> },
       { path: "/recherche-avancee", element: <AdvancedSearchPage /> },
-      { path: "/livre/works/:bookId", element: <div>Détails du livre à venir</div> }, // a faire
+      { path: "/livre/works/:bookId", element: <BookPage /> },
     ],
   },
 ]);

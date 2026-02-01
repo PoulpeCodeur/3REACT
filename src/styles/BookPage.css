@@ -1,0 +1,128 @@
+.book-page {
+  max-width: 1100px;
+  margin: 2rem auto;
+  padding: 1rem;
+  color: #2c3e50;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.section-title {
+  margin: 0;
+  color: #fafafa;
+}
+
+.book-page .section-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid #c82333;
+  padding: 0.45rem 0.9rem;
+  border-radius: 4px;
+  background-color: #c82333;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: background-color 0.2s, transform 0.12s;
+}
+
+.book-page .section-link:hover {
+  background-color: #a71d2a;
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+  .book-page .section-link {
+    padding: 0.4rem 0.7rem;
+    font-size: 0.9rem;
+  }
+}
+
+.book-detail {
+  display: flex;
+  gap: 2rem;
+  background: #ffffff;
+  color: #2c3e50;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+  padding: 1rem;
+}
+
+.book-cover-wrapper {
+  flex: 0 0 320px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.book-cover {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.book-info {
+  flex: 1;
+  padding: 0.5rem 1rem;
+}
+
+.book-info h1 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.75rem;
+}
+
+.book-author {
+  margin: 0 0 0.5rem 0;
+  color: #7f8c8d;
+}
+
+.book-meta {
+  color: #95a5a6;
+  margin-bottom: 1rem;
+}
+
+.tags {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 0.5rem 0 1rem;
+}
+
+.tag {
+  background: #ecf0f1;
+  color: #7f8c8d;
+  padding: 0.25rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+}
+
+.description p {
+  color: #34495e;
+  line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+  .book-detail {
+    flex-direction: column;
+    padding: 1rem;
+  }
+
+  .book-cover-wrapper {
+    flex: none;
+    width: 100%;
+  }
+
+  .book-cover {
+    height: 300px;
+    object-fit: cover;
+  }
+}
