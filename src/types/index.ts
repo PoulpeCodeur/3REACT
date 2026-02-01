@@ -52,3 +52,11 @@ export interface AuthorDetail {
   name?: string;
   personal_name?: string;
 }
+
+export type WikiSummary = {
+  title: string;
+  extract: string;
+  thumbnail?: string;
+  url: string;
+  lang: 'fr' | 'en';
+};
