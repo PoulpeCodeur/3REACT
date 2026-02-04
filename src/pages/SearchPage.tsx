@@ -1,4 +1,4 @@
-import { useSearchParams, Link } from 'react-router';
+import { useSearchParams } from 'react-router';
 import { useState, useEffect } from 'react';
 import { searchBooks } from '../services/openlibrary';
 import type { BookSearchResult } from '../types';

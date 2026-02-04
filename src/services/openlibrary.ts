@@ -36,14 +36,31 @@ export interface AdvancedSearchParams {
 
 export function buildAdvancedParams(params: AdvancedSearchParams) {
   const p: Record<string, any> = {};
+  
+  // Paramètres directs (fonctionnent bien avec l'API)
   if (params.title) p.title = params.title;
   if (params.author) p.author = params.author;
   if (params.isbn) p.isbn = params.isbn;
   if (params.subject) p.subject = params.subject;
   if (params.publisher) p.publisher = params.publisher;
-  if (params.language) p.language = params.language;
   if (params.has_fulltext !== undefined) p.has_fulltext = params.has_fulltext;
   if (params.yearFrom) p.first_publish_year = params.yearFrom;
+  
+  const qParts: string[] = [];
+  
+  if (params.language) {
+    qParts.push(`language:${params.language}`);
+  }
+  
+  const hasOtherParams = params.title || params.author || params.isbn || 
+                         params.subject || params.publisher || params.yearFrom;
+  
+  if (qParts.length > 0) {
+    if (!hasOtherParams) {
+      qParts.unshift('*');
+    }
+    p.q = qParts.join(' ');
+  }
 
   p.page = params.page || 1;
   p.limit = params.limit || 20;

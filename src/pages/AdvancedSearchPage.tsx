@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router';
-import { advancedSearch, buildAdvancedParams } from '../services/openlibrary';
+import { advancedSearch } from '../services/openlibrary';
 import type { BookSearchResult } from '../types';
 import { Pagination } from '../components/Pagination';
 import { BookCard } from '../components/BookCard';
@@ -85,7 +85,7 @@ export default function AdvancedSearchPage() {
     setError('');
 
     try {
-      const params = buildAdvancedParams({
+      const resp = await advancedSearch({
         title: searchParams.get('title') || undefined,
         author: searchParams.get('author') || undefined,
         isbn: searchParams.get('isbn') || undefined,
@@ -104,7 +104,6 @@ export default function AdvancedSearchPage() {
         limit: resultsPerPage,
       });
 
-      const resp = await advancedSearch(params);
       setResults(resp.docs);
       setTotalResults(resp.numFound);
     } catch (err) {
