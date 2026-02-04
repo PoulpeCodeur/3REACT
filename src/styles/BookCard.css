@@ -61,14 +61,6 @@
   margin: 0 0 0.5rem 0;
 }
 
-.book-meta {
-  display: flex;
-  gap: 1rem;
-  font-size: 0.8rem;
-  color: #95a5a6;
-  margin: 0 0 0.5rem 0;
-}
-
 .rating {
   font-size: 0.9rem;
   color: #f39c12;
@@ -76,21 +68,22 @@
   margin: 0 0 0.5rem 0;
 }
 
-.tags {
+.book-card .tags {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 0.5rem;
 }
 
-.tag {
+.book-card .tag {
   display: inline-block;
   background-color: #ecf0f1;
-  color: #7f8c8d;
+  color: #2c3e50;
   padding: 0.3rem 0.6rem;
   border-radius: 12px;
   font-size: 0.75rem;
   white-space: nowrap;
+  font-weight: 500;
 }
 
 @media (max-width: 768px) {
@@ -99,8 +92,7 @@
     gap: 1rem;
   }
 
-  .book-cover,
-  .book-cover-placeholder {
+  .book-cover {
     height: 220px;
   }
 }

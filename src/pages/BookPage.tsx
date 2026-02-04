@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useParams, useNavigate } from 'react-router';
 import { getAuthor, getWork } from '../services/openlibrary';
 import type { WorkDetail, WikiSummary } from '../types';
+import { ArrowLeft } from 'lucide-react';
 import '../styles/BookPage.css';
 
 export default function BookPage() {
   const { bookId } = useParams();
+  const navigate = useNavigate();
 
   const [work, setWork] = useState<WorkDetail | null>(null);
   const [authors, setAuthors] = useState<string[]>([]);
@@ -147,10 +149,11 @@ export default function BookPage() {
   return (
     <div className="book-page">
       <div className="section-header">
+        <button onClick={() => navigate(-1)} className="back-button">
+          <ArrowLeft size={18} />
+          Retour
+        </button>
         <h2 className="section-title">Détails du livre</h2>
-        <Link to="/" className="section-link">
-          Accueil
-        </Link>
       </div>
 
       <section className="ol-section">

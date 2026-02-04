@@ -1,8 +1,25 @@
 import { useState, useEffect } from 'react';
-import { useSearchParams, Link } from 'react-router';
+import { useSearchParams } from 'react-router';
 import { advancedSearch, buildAdvancedParams } from '../services/openlibrary';
 import type { BookSearchResult } from '../types';
+import { Pagination } from '../components/Pagination';
+import { BookCard } from '../components/BookCard';
 import '../styles/SearchPage.css';
+import '../styles/BookCard.css';
+
+const LANGUAGE_OPTIONS = [
+  { value: '', label: 'Toutes les langues' },
+  { value: 'fre', label: 'Français' },
+  { value: 'eng', label: 'Anglais' },
+  { value: 'spa', label: 'Espagnol' },
+  { value: 'ger', label: 'Allemand' },
+  { value: 'ita', label: 'Italien' },
+  { value: 'por', label: 'Portugais' },
+  { value: 'rus', label: 'Russe' },
+  { value: 'chi', label: 'Chinois' },
+  { value: 'jpn', label: 'Japonais' },
+  { value: 'ara', label: 'Arabe' },
+];
 
 type FormState = {
   title: string;
@@ -32,8 +49,12 @@ export default function AdvancedSearchPage() {
   });
 
   const [results, setResults] = useState<BookSearchResult[]>([]);
+  const [totalResults, setTotalResults] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const currentPage = Number(searchParams.get('page')) || 1;
+  const resultsPerPage = 20;
+  const maxPages = 100;
 
   useEffect(() => {
     setForm((prev) => ({
@@ -55,6 +76,7 @@ export default function AdvancedSearchPage() {
       fetchResultsFromParams();
     } else {
       setResults([]);
+      setTotalResults(0);
     }
   }, [searchParams.toString()]);
 
@@ -78,10 +100,13 @@ export default function AdvancedSearchPage() {
         language: searchParams.get('language') || undefined,
         has_fulltext:
           searchParams.get('has_fulltext') === '1' ? true : undefined,
+        page: currentPage,
+        limit: resultsPerPage,
       });
 
       const resp = await advancedSearch(params);
       setResults(resp.docs);
+      setTotalResults(resp.numFound);
     } catch (err) {
       console.error(err);
       setError('Erreur lors de la recherche avancée');
@@ -90,20 +115,35 @@ export default function AdvancedSearchPage() {
     }
   };
 
-  const onSubmit = (e: React.FormEvent) => {
+  const totalPages = Math.ceil(totalResults / resultsPerPage);
+  const effectiveTotalPages = Math.min(totalPages, maxPages);
+  const goToPage = (page: number) => {
+    const newParams = new URLSearchParams(searchParams);
+    newParams.set('page', page.toString());
+    setSearchParams(newParams);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const { name, value, type } = e.target;
+    if (type === 'checkbox') {
+      const checked = (e.target as HTMLInputElement).checked;
+      setForm({ ...form, [name]: checked });
+    } else {
+      setForm({ ...form, [name]: value });
+    }
+  };
+
+  const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
 
-    const params: Record<string, string> = {};
-
-    if (form.title.trim()) params.title = form.title.trim();
-    if (form.author.trim()) params.author = form.author.trim();
-    if (form.isbn.trim()) params.isbn = form.isbn.trim();
-    if (form.subject.trim()) params.subject = form.subject.trim();
-    if (form.publisher.trim()) params.publisher = form.publisher.trim();
-    if (form.yearFrom.trim()) params.yearFrom = form.yearFrom.trim();
-    if (form.yearTo.trim()) params.yearTo = form.yearTo.trim();
-    if (form.language.trim()) params.language = form.language.trim();
-    if (form.has_fulltext) params.has_fulltext = '1';
+    const params = new URLSearchParams();
+    Object.entries(form).forEach(([key, value]) => {
+      if ((typeof value === 'string' && value !== '') || (typeof value === 'boolean' && value === true)) {
+        params.set(key, typeof value === 'boolean' ? '1' : value.toString());
+      }
+    });
+    params.set('page', '1');
 
     setSearchParams(params);
   };
@@ -131,7 +171,7 @@ export default function AdvancedSearchPage() {
 
       <form
         className="advanced-form"
-        onSubmit={onSubmit}
+        onSubmit={handleSearch}
         onReset={(e) => {
           e.preventDefault();
           onReset();
@@ -148,10 +188,9 @@ export default function AdvancedSearchPage() {
             <span className="field__label">Titre</span>
             <input
               className="field__input"
+              name="title"
               value={form.title}
-              onChange={(e) =>
-                setForm({ ...form, title: e.target.value })
-              }
+              onChange={handleInputChange}
               placeholder="Ex: Dracula"
             />
           </label>
@@ -160,10 +199,9 @@ export default function AdvancedSearchPage() {
             <span className="field__label">Auteur</span>
             <input
               className="field__input"
+              name="author"
               value={form.author}
-              onChange={(e) =>
-                setForm({ ...form, author: e.target.value })
-              }
+              onChange={handleInputChange}
               placeholder="Ex: Bram Stoker"
             />
           </label>
@@ -174,10 +212,9 @@ export default function AdvancedSearchPage() {
             <span className="field__label">ISBN</span>
             <input
               className="field__input"
+              name="isbn"
               value={form.isbn}
-              onChange={(e) =>
-                setForm({ ...form, isbn: e.target.value })
-              }
+              onChange={handleInputChange}
               placeholder="10 ou 13 chiffres"
               inputMode="numeric"
             />
@@ -187,10 +224,9 @@ export default function AdvancedSearchPage() {
             <span className="field__label">Sujet</span>
             <input
               className="field__input"
+              name="subject"
               value={form.subject}
-              onChange={(e) =>
-                setForm({ ...form, subject: e.target.value })
-              }
+              onChange={handleInputChange}
               placeholder="Ex: gothic, horror, fantasy..."
             />
           </label>
@@ -201,25 +237,28 @@ export default function AdvancedSearchPage() {
             <span className="field__label">Éditeur</span>
             <input
               className="field__input"
+              name="publisher"
               value={form.publisher}
-              onChange={(e) =>
-                setForm({ ...form, publisher: e.target.value })
-              }
+              onChange={handleInputChange}
               placeholder="Ex: Penguin"
             />
           </label>
 
           <label className="field">
             <span className="field__label">Langue</span>
-            <input
+            <select
               className="field__input"
+              name="language"
               value={form.language}
-              onChange={(e) =>
-                setForm({ ...form, language: e.target.value })
-              }
-              placeholder="fr, en, es..."
-            />
-            <span className="field__hint">Code ISO (ex: fr, en)</span>
+              onChange={handleInputChange}
+            >
+              {LANGUAGE_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+            <span className="field__hint">Sélectionnez une langue</span>
           </label>
         </div>
 
@@ -228,10 +267,9 @@ export default function AdvancedSearchPage() {
             <span className="field__label">Année (de)</span>
             <input
               className="field__input"
+              name="yearFrom"
               value={form.yearFrom}
-              onChange={(e) =>
-                setForm({ ...form, yearFrom: e.target.value })
-              }
+              onChange={handleInputChange}
               type="number"
               min={0}
               placeholder="1900"
@@ -242,10 +280,9 @@ export default function AdvancedSearchPage() {
             <span className="field__label">Année (à)</span>
             <input
               className="field__input"
+              name="yearTo"
               value={form.yearTo}
-              onChange={(e) =>
-                setForm({ ...form, yearTo: e.target.value })
-              }
+              onChange={handleInputChange}
               type="number"
               min={0}
               placeholder="2025"
@@ -257,13 +294,9 @@ export default function AdvancedSearchPage() {
           <label className="checkbox">
             <input
               type="checkbox"
+              name="has_fulltext"
               checked={form.has_fulltext}
-              onChange={(e) =>
-                setForm({
-                  ...form,
-                  has_fulltext: e.target.checked,
-                })
-              }
+              onChange={handleInputChange}
             />
             <span>Texte intégral disponible</span>
           </label>
@@ -293,56 +326,18 @@ export default function AdvancedSearchPage() {
         )}
 
       {!loading && results.length > 0 && (
-        <div className="books-grid">
-          {results.map((book) => (
-            <article key={book.key} className="book-card">
-              <Link to={`/livre${book.key}`}>
-                {book.cover_i ? (
-                  <img
-                    src={`https://covers.openlibrary.org/b/id/${book.cover_i}-M.jpg`}
-                    alt={book.title}
-                    className="book-cover"
-                  />
-                ) : (
-                  <img
-                    src="/images/sauron.png"
-                    alt="placeholder"
-                    className="book-cover"
-                  />
-                )}
-
-                <div className="book-card-content">
-                  <h3 className="book-title">{book.title}</h3>
-
-                  {book.author_name && (
-                    <p className="book-author">
-                      {book.author_name.slice(0, 2).join(', ')}
-                    </p>
-                  )}
-
-                  <div className="book-meta">
-                    {book.first_publish_year && (
-                      <span>{book.first_publish_year}</span>
-                    )}
-                    {book.edition_count && (
-                      <span>{book.edition_count} éditions</span>
-                    )}
-                  </div>
-
-                  {book.subject && (
-                    <div className="tags">
-                      {book.subject.slice(0, 3).map((tag, idx) => (
-                        <span key={idx} className="tag">
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </Link>
-            </article>
-          ))}
-        </div>
+        <>
+          <div className="books-grid">
+            {results.map((book) => (
+              <BookCard key={book.key} book={book} />
+            ))}
+          </div>
+          <Pagination 
+            currentPage={currentPage}
+            totalPages={effectiveTotalPages}
+            onPageChange={goToPage}
+          />
+        </>
       )}
     </div>
   );

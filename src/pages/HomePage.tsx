@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { useState, useEffect } from "react";
 import { searchBooks } from "../services/openlibrary";
 import type { BookSearchResult } from "../types";
+import { BookCard } from "../components/BookCard";
 
 export function HomePage() {
   const [loading, setLoading] = useState(true);
@@ -14,7 +15,7 @@ export function HomePage() {
     setLoading(true);
     setError(null);
     try {
-      const response = await searchBooks("bestseller", 1, 10);
+      const response = await searchBooks('popular books', 1, 10);
       setPopularBooks(response.docs);
     } catch (err) {
       setError("Erreur lors du chargement des données");
@@ -38,7 +39,6 @@ export function HomePage() {
         </div>
       ) : (
         <>
-          {/* Livres populaires */}
           <section className="section">
             <div className="section-header">
               <h2 className="section-title">Livres à découvrir</h2>
@@ -48,39 +48,7 @@ export function HomePage() {
             </div>
             <div className="books-grid">
               {popularBooks.map((book) => (
-                <article key={book.key} className="book-card">
-                  <Link to={`/livre${book.key}`}>
-                    <img
-                      src={book.cover_i
-                        ? `https://covers.openlibrary.org/b/id/${book.cover_i}-M.jpg`
-                        : '/images/sauron.png'
-                      }
-                      alt={book.title}
-                      className="book-cover"
-                    />
-                    <div className="book-card-content">
-                      <h3 className="book-title">{book.title}</h3>
-                      {book.author_name && (
-                        <p className="book-author">{book.author_name.join(", ")}</p>
-                      )}
-                      {book.first_publish_year && (
-                        <p className="book-year">{book.first_publish_year}</p>
-                      )}
-                      {book.ratings_average && (
-                        <p className="rating">
-                          ⭐ {book.ratings_average.toFixed(1)} ({book.ratings_count || 0})
-                        </p>
-                      )}
-                      {book.subject && (
-                        <div className="tags">
-                          {book.subject.slice(0, 3).map((tag, idx) => (
-                            <span key={idx} className="tag">{tag}</span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </Link>
-                </article>
+                <BookCard key={book.key} book={book} />
               ))}
             </div>
           </section>

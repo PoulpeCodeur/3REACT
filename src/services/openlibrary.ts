@@ -14,7 +14,6 @@ export async function searchBooks(query: string, page: number = 1, limit: number
       q: query,
       page,
       limit,
-      lang: 'fr',
       fields: 'key,title,author_name,author_key,cover_i,first_publish_year,edition_count,language,subject,publisher,isbn,has_fulltext,public_scan_b,ia,ratings_average,ratings_count',
     },
   });
@@ -48,7 +47,6 @@ export function buildAdvancedParams(params: AdvancedSearchParams) {
 
   p.page = params.page || 1;
   p.limit = params.limit || 20;
-  p.lang = 'fr';
   p.fields = 'key,title,author_name,author_key,cover_i,first_publish_year,edition_count,language,subject,publisher,isbn,has_fulltext,public_scan_b,ia,ratings_average,ratings_count';
 
   return p;

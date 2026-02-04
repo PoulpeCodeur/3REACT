@@ -2,18 +2,25 @@ import { useSearchParams, Link } from 'react-router';
 import { useState, useEffect } from 'react';
 import { searchBooks } from '../services/openlibrary';
 import type { BookSearchResult } from '../types';
+import { Pagination } from '../components/Pagination';
+import { BookCard } from '../components/BookCard';
 import '../styles/SearchPage.css';
 
 export default function SearchPage() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const query = searchParams.get('q') || '';
+  const currentPage = Number(searchParams.get('page')) || 1;
   const [books, setBooks] = useState<BookSearchResult[]>([]);
+  const [totalResults, setTotalResults] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const resultsPerPage = 20;
+  const maxPages = 100;
 
   useEffect(() => {
     if (!query.trim()) {
       setBooks([]);
+      setTotalResults(0);
       return;
     }
 
@@ -21,8 +28,9 @@ export default function SearchPage() {
       try {
         setLoading(true);
         setError('');
-        const response = await searchBooks(query);
+        const response = await searchBooks(query, currentPage, resultsPerPage);
         setBooks(response.docs);
+        setTotalResults(response.numFound);
       } catch (err) {
         setError('Erreur lors de la recherche');
         console.error(err);
@@ -32,7 +40,16 @@ export default function SearchPage() {
     };
 
     fetchBooks();
-  }, [query]);
+  }, [query, currentPage]);
+
+  const totalPages = Math.min(Math.ceil(totalResults / resultsPerPage), maxPages);
+
+  const goToPage = (page: number) => {
+    const newParams = new URLSearchParams(searchParams);
+    newParams.set('page', page.toString());
+    setSearchParams(newParams);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
     <div className="search-page">
@@ -45,52 +62,18 @@ export default function SearchPage() {
       {!loading && books.length === 0 && query && <p>Aucun résultat</p>}
 
       {!loading && books.length > 0 && (
-        <div className="books-grid">
-          {books.map((book) => (
-            <article key={book.key} className="book-card">
-              <Link to={`/livre${book.key}`}>
-                {book.cover_i && (
-                  <img 
-                    src={`https://covers.openlibrary.org/b/id/${book.cover_i}-M.jpg`}
-                    alt={book.title}
-                    className="book-cover"
-                    onError={(e) => {
-                      e.currentTarget.src = '../../public/images/sauron.png';
-                    }}
-                  />
-                )}
-                <div className="book-card-content">
-                  <h3 className="book-title">{book.title}</h3>
-                  {book.author_name && (
-                    <p className="book-author">
-                      {book.author_name.slice(0, 2).join(', ')}
-                    </p>
-                  )}
-                  <div className="book-meta">
-                    {book.first_publish_year && (
-                      <span>{book.first_publish_year}</span>
-                    )}
-                    {book.edition_count && (
-                      <span>{book.edition_count} éditions</span>
-                    )}
-                  </div>
-                  {book.ratings_average && (
-                    <p className="rating">
-                      ⭐ {book.ratings_average.toFixed(1)} ({book.ratings_count || 0})
-                    </p>
-                  )}
-                  {book.subject && (
-                    <div className="tags">
-                      {book.subject.slice(0, 3).map((tag, idx) => (
-                        <span key={idx} className="tag">{tag}</span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </Link>
-            </article>
-          ))}
-        </div>
+        <>
+          <div className="books-grid">
+            {books.map((book) => (
+              <BookCard key={book.key} book={book} />
+            ))}
+          </div>
+          <Pagination 
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={goToPage}
+          />
+        </>
       )}
     </div>
   );
