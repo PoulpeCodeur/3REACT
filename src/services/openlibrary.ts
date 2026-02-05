@@ -76,6 +76,31 @@ export async function advancedSearch(params: AdvancedSearchParams): Promise<Sear
   return response.data;
 }
 
+export interface RecentChange {
+  id: string;
+  kind: string;
+  timestamp: string;
+  comment?: string;
+  author?: {
+    key: string;
+  };
+  changes: Array<{
+    key: string;
+    revision: number;
+  }>;
+}
+
+export async function getRecentChanges(limit: number = 10, kind?: string): Promise<RecentChange[]> {
+  const url = kind ? `/recentchanges/${kind}.json` : '/recentchanges.json';
+  const response = await api.get<RecentChange[]>(url, {
+    params: {
+      limit,
+      bot: false,
+    },
+  });
+  return response.data;
+}
+
 export async function getWork(workId: string): Promise<WorkDetail> {
   const response = await api.get<WorkDetail>(`/works/${workId}.json`);
   return response.data;

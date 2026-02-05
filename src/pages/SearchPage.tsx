@@ -4,6 +4,7 @@ import { searchBooks } from '../services/openlibrary';
 import type { BookSearchResult } from '../types';
 import { Pagination } from '../components/Pagination';
 import { BookCard } from '../components/BookCard';
+import { ErrorMessage } from '../components/ErrorMessage';
 import '../styles/SearchPage.css';
 
 export default function SearchPage() {
@@ -56,7 +57,7 @@ export default function SearchPage() {
       <h1>Résultats de recherche</h1>
       <p>Recherche pour: <strong>{query}</strong></p>
 
-      {error && <div className="error">{error}</div>}
+      {error && <ErrorMessage message={error} />}
       {loading && <p>Chargement...</p>}
 
       {!loading && books.length === 0 && query && <p>Aucun résultat</p>}

@@ -3,6 +3,7 @@ import { Link, useParams, useNavigate } from 'react-router';
 import { getAuthor, getWork } from '../services/openlibrary';
 import type { WorkDetail, WikiSummary } from '../types';
 import { ArrowLeft } from 'lucide-react';
+import { ErrorMessage } from '../components/ErrorMessage';
 import '../styles/BookPage.css';
 
 export default function BookPage() {
@@ -18,57 +19,48 @@ export default function BookPage() {
   const [wikiLoading, setWikiLoading] = useState(false);
   const [wikiError, setWikiError] = useState('');
 
-  useEffect(() => {
+  const fetchData = async () => {
     if (!bookId) {
       setError('Identifiant du livre invalide');
       setLoading(false);
       return;
     }
 
-    let cancelled = false;
+    setLoading(true);
+    setError('');
+    setWork(null);
+    setAuthors([]);
 
-    const fetchData = async () => {
-      setLoading(true);
-      setError('');
-      setWork(null);
-      setAuthors([]);
+    try {
+      const w = await getWork(bookId);
+      setWork(w);
 
-      try {
-        const w = await getWork(bookId);
-        if (cancelled) return;
-        setWork(w);
+      const refs = w.authors ?? [];
+      if (refs.length > 0) {
+        const names = await Promise.all(
+          refs.map(async (a) => {
+            try {
+              const data = await getAuthor(a.author.key);
+              return data.name || data.personal_name || null;
+            } catch (e) {
+              console.error('Erreur fetch author', e);
+              return null;
+            }
+          })
+        );
 
-        const refs = w.authors ?? [];
-        if (refs.length > 0) {
-          const names = await Promise.all(
-            refs.map(async (a) => {
-              try {
-                const data = await getAuthor(a.author.key);
-                return data.name || data.personal_name || null;
-              } catch (e) {
-                console.error('Erreur fetch author', e);
-                return null;
-              }
-            })
-          );
-
-          if (!cancelled) {
-            setAuthors(names.filter((n): n is string => Boolean(n)));
-          }
-        }
-      } catch (e) {
-        console.error(e);
-        if (!cancelled) setError('Livre introuvable');
-      } finally {
-        if (!cancelled) setLoading(false);
+        setAuthors(names.filter((n): n is string => Boolean(n)));
       }
-    };
+    } catch (e) {
+      console.error(e);
+      setError('Livre introuvable. Vérifiez l\'identifiant ou essayez de rechercher à nouveau.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  useEffect(() => {
     fetchData();
-
-    return () => {
-      cancelled = true;
-    };
   }, [bookId]);
 
   const firstAuthor = authors[0];
@@ -130,17 +122,18 @@ export default function BookPage() {
   if (error || !work) {
     return (
       <div className="book-page">
-        <div className="error-card">
-          <h2 className="error-title">Oups</h2>
-          <p className="error-text">{error || 'Livre introuvable'}</p>
-          <div className="error-actions">
-            <Link className="section-link" to="/">
-              Retour à l'accueil
-            </Link>
-            <Link className="ghost-link" to="/recherche-avancee">
-              Recherche avancée
-            </Link>
-          </div>
+        <ErrorMessage 
+          message={error || 'Livre introuvable'} 
+          onRetry={fetchData}
+          variant="card"
+        />
+        <div className="error-actions">
+          <Link to="/" className="btn btn--primary">
+            Retour à l'accueil
+          </Link>
+          <Link to="/recherche-avancee" className="btn btn--ghost">
+            Recherche avancée
+          </Link>
         </div>
       </div>
     );

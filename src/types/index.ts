@@ -47,6 +47,20 @@ export interface WorkDetail {
   authors?: { author: { key: string } }[];
 }
 
+export interface RecentChange {
+  id: string;
+  kind: string;
+  timestamp: string;
+  comment?: string;
+  author?: {
+    key: string;
+  };
+  changes: Array<{
+    key: string;
+    revision: number;
+  }>;
+}
+
 export interface AuthorDetail {
   key: string;
   name?: string;

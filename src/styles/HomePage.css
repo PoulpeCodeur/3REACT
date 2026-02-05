@@ -15,6 +15,50 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.filter-container {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.filter-label {
+  color: #fafafa;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.filter-select {
+  padding: 0.6rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.3);
+  color: #fafafa;
+  font-size: 0.9rem;
+  border-radius: 6px;
+  outline: none;
+  cursor: pointer;
+  transition: all 0.3s;
+  min-width: 200px;
+}
+
+.filter-select:hover {
+  border-color: rgba(200, 35, 51, 0.5);
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.filter-select:focus {
+  border-color: #c82333;
+  background: rgba(0, 0, 0, 0.4);
+  box-shadow: 0 0 0 3px rgba(200, 35, 51, 0.1);
+}
+
+.filter-select option {
+  background: #2a2a2a;
+  color: #fafafa;
+  padding: 0.5rem;
 }
 
 .section-title {
@@ -76,6 +120,12 @@
   color: #a09f9f;
 }
 
+.recent-changes {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+}
+
 @media (max-width: 768px) {
   .home-page {
     padding: 1rem;
@@ -83,6 +133,25 @@
 
   .section-title {
     font-size: 1.4rem;
+  }
+
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .filter-container {
+    width: 100%;
+  }
+
+  .filter-select {
+    flex: 1;
+    min-width: auto;
+  }
+
+  .recent-changes {
+    grid-template-columns: 1fr;
+    gap: 1rem;
   }
 }
 

@@ -62,12 +62,6 @@
   gap: 1.5rem;
 }
 
-.form-row-form-row--single {
-  display: flex;
-  align-items: center;
-  padding: 1rem 0;
-}
-
 .field {
   display: flex;
   flex-direction: column;

@@ -4,6 +4,7 @@ import { advancedSearch } from '../services/openlibrary';
 import type { BookSearchResult } from '../types';
 import { Pagination } from '../components/Pagination';
 import { BookCard } from '../components/BookCard';
+import { ErrorMessage } from '../components/ErrorMessage';
 import '../styles/SearchPage.css';
 import '../styles/BookCard.css';
 
@@ -30,7 +31,6 @@ type FormState = {
   yearFrom: string;
   yearTo: string;
   language: string;
-  has_fulltext: boolean;
 };
 
 export default function AdvancedSearchPage() {
@@ -45,7 +45,6 @@ export default function AdvancedSearchPage() {
     yearFrom: searchParams.get('yearFrom') || '',
     yearTo: searchParams.get('yearTo') || '',
     language: searchParams.get('language') || '',
-    has_fulltext: searchParams.get('has_fulltext') === '1',
   });
 
   const [results, setResults] = useState<BookSearchResult[]>([]);
@@ -67,7 +66,6 @@ export default function AdvancedSearchPage() {
       yearFrom: searchParams.get('yearFrom') || '',
       yearTo: searchParams.get('yearTo') || '',
       language: searchParams.get('language') || '',
-      has_fulltext: searchParams.get('has_fulltext') === '1',
     }));
 
     const hasQuery = Array.from(searchParams.keys()).length > 0;
@@ -98,8 +96,6 @@ export default function AdvancedSearchPage() {
           ? Number(searchParams.get('yearTo'))
           : undefined,
         language: searchParams.get('language') || undefined,
-        has_fulltext:
-          searchParams.get('has_fulltext') === '1' ? true : undefined,
         page: currentPage,
         limit: resultsPerPage,
       });
@@ -157,7 +153,6 @@ export default function AdvancedSearchPage() {
       yearFrom: '',
       yearTo: '',
       language: '',
-      has_fulltext: false,
     });
 
     setSearchParams({});
@@ -289,18 +284,6 @@ export default function AdvancedSearchPage() {
           </label>
         </div>
 
-        <div className="form-row-form-row--single">
-          <label className="checkbox">
-            <input
-              type="checkbox"
-              name="has_fulltext"
-              checked={form.has_fulltext}
-              onChange={handleInputChange}
-            />
-            <span>Texte intégral disponible</span>
-          </label>
-        </div>
-
         <div className="form-actions">
           <button type="submit" className="btn btn--primary">
             Rechercher
@@ -315,7 +298,7 @@ export default function AdvancedSearchPage() {
         </div>
       </form>
 
-      {error && <div className="error">{error}</div>}
+      {error && <ErrorMessage message={error} />}
       {loading && <p>Chargement...</p>}
 
       {!loading &&
