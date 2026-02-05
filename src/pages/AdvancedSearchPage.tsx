@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router';
 import { advancedSearch } from '../services/openlibrary';
 import type { BookSearchResult } from '../types';
@@ -9,17 +9,17 @@ import '../styles/SearchPage.css';
 import '../styles/BookCard.css';
 
 const LANGUAGE_OPTIONS = [
-  { value: '', label: 'Toutes les langues' },
-  { value: 'fre', label: 'Français' },
-  { value: 'eng', label: 'Anglais' },
-  { value: 'spa', label: 'Espagnol' },
-  { value: 'ger', label: 'Allemand' },
-  { value: 'ita', label: 'Italien' },
-  { value: 'por', label: 'Portugais' },
-  { value: 'rus', label: 'Russe' },
-  { value: 'chi', label: 'Chinois' },
-  { value: 'jpn', label: 'Japonais' },
-  { value: 'ara', label: 'Arabe' },
+  { value: '', label: 'All languages' },
+  { value: 'fre', label: 'French' },
+  { value: 'eng', label: 'English' },
+  { value: 'spa', label: 'Spanish' },
+  { value: 'ger', label: 'German' },
+  { value: 'ita', label: 'Italian' },
+  { value: 'por', label: 'Portuguese' },
+  { value: 'rus', label: 'Russian' },
+  { value: 'chi', label: 'Chinese' },
+  { value: 'jpn', label: 'Japanese' },
+  { value: 'ara', label: 'Arabic' },
 ];
 
 type FormState = {
@@ -76,9 +76,9 @@ export default function AdvancedSearchPage() {
       setResults([]);
       setTotalResults(0);
     }
-  }, [searchParams.toString()]);
+  }, [searchParams]);
 
-  const fetchResultsFromParams = async () => {
+  const fetchResultsFromParams = useCallback(async () => {
     setLoading(true);
     setError('');
 
@@ -104,22 +104,22 @@ export default function AdvancedSearchPage() {
       setTotalResults(resp.numFound);
     } catch (err) {
       console.error(err);
-      setError('Erreur lors de la recherche avancée');
+      setError('Error during advanced search');
     } finally {
       setLoading(false);
     }
-  };
+  }, [searchParams, currentPage]);
 
   const totalPages = Math.ceil(totalResults / resultsPerPage);
   const effectiveTotalPages = Math.min(totalPages, maxPages);
-  const goToPage = (page: number) => {
+  const goToPage = useCallback((page: number) => {
     const newParams = new URLSearchParams(searchParams);
     newParams.set('page', page.toString());
     setSearchParams(newParams);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  }, [searchParams, setSearchParams]);
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;
     if (type === 'checkbox') {
       const checked = (e.target as HTMLInputElement).checked;
@@ -127,9 +127,9 @@ export default function AdvancedSearchPage() {
     } else {
       setForm({ ...form, [name]: value });
     }
-  };
+  }, [form]);
 
-  const handleSearch = (e: React.FormEvent) => {
+  const handleSearch = useCallback((e: React.FormEvent) => {
     e.preventDefault();
 
     const params = new URLSearchParams();
@@ -141,9 +141,9 @@ export default function AdvancedSearchPage() {
     params.set('page', '1');
 
     setSearchParams(params);
-  };
+  }, [form, setSearchParams]);
 
-  const onReset = () => {
+  const onReset = useCallback(() => {
     setForm({
       title: '',
       author: '',
@@ -157,11 +157,11 @@ export default function AdvancedSearchPage() {
 
     setSearchParams({});
     setResults([]);
-  };
+  }, [setSearchParams]);
 
   return (
     <div className="search-page">
-      <h1>Recherche avancée</h1>
+      <h1>Advanced Search</h1>
 
       <form
         className="advanced-form"
@@ -172,31 +172,28 @@ export default function AdvancedSearchPage() {
         }}
       >
         <p className="form-help">
-          Remplis 1 ou plusieurs champs puis clique sur{' '}
-          <strong>Rechercher</strong>. Plus tu ajoutes de filtres, plus la
-          recherche est précise.
+          Fill in 1 or more fields then click <strong>Search</strong>. The more filters you add, the more precise the search.
         </p>
-
         <div className="form-row">
           <label className="field">
-            <span className="field__label">Titre</span>
+            <span className="field__label">Title</span>
             <input
               className="field__input"
               name="title"
               value={form.title}
               onChange={handleInputChange}
-              placeholder="Ex: Dracula"
+              placeholder="E.g.: The Hobbit"
             />
           </label>
 
           <label className="field">
-            <span className="field__label">Auteur</span>
+            <span className="field__label">Author</span>
             <input
               className="field__input"
               name="author"
               value={form.author}
               onChange={handleInputChange}
-              placeholder="Ex: Bram Stoker"
+              placeholder="E.g.: J.R.R. Tolkien"
             />
           </label>
         </div>
@@ -209,37 +206,37 @@ export default function AdvancedSearchPage() {
               name="isbn"
               value={form.isbn}
               onChange={handleInputChange}
-              placeholder="10 ou 13 chiffres"
+              placeholder="10 or 13 digits"
               inputMode="numeric"
             />
           </label>
 
           <label className="field">
-            <span className="field__label">Sujet</span>
+            <span className="field__label">Subject</span>
             <input
               className="field__input"
               name="subject"
               value={form.subject}
               onChange={handleInputChange}
-              placeholder="Ex: gothic, horror, fantasy..."
+              placeholder="E.g.: gothic, horror, fantasy..."
             />
           </label>
         </div>
 
         <div className="form-row">
           <label className="field">
-            <span className="field__label">Éditeur</span>
+            <span className="field__label">Publisher</span>
             <input
               className="field__input"
               name="publisher"
               value={form.publisher}
               onChange={handleInputChange}
-              placeholder="Ex: Penguin"
+              placeholder="E.g.: Gallimard"
             />
           </label>
 
           <label className="field">
-            <span className="field__label">Langue</span>
+            <span className="field__label">Language</span>
             <select
               className="field__input"
               name="language"
@@ -252,13 +249,13 @@ export default function AdvancedSearchPage() {
                 </option>
               ))}
             </select>
-            <span className="field__hint">Sélectionnez une langue</span>
+            <span className="field__hint">Select a language</span>
           </label>
         </div>
 
         <div className="form-row">
           <label className="field">
-            <span className="field__label">Année (de)</span>
+            <span className="field__label">Year (from)</span>
             <input
               className="field__input"
               name="yearFrom"
@@ -271,7 +268,7 @@ export default function AdvancedSearchPage() {
           </label>
 
           <label className="field">
-            <span className="field__label">Année (à)</span>
+            <span className="field__label">Year (to)</span>
             <input
               className="field__input"
               name="yearTo"
@@ -286,25 +283,25 @@ export default function AdvancedSearchPage() {
 
         <div className="form-actions">
           <button type="submit" className="btn btn--primary">
-            Rechercher
+            Search
           </button>
           <button
             type="button"
             className="btn btn--ghost"
             onClick={onReset}
           >
-            Réinitialiser
+            Reset
           </button>
         </div>
       </form>
 
       {error && <ErrorMessage message={error} />}
-      {loading && <p>Chargement...</p>}
+      {loading && <p>Loading...</p>}
 
       {!loading &&
         results.length === 0 &&
         Array.from(searchParams.keys()).length > 0 && (
-          <p>Aucun résultat</p>
+          <p>No results</p>
         )}
 
       {!loading && results.length > 0 && (

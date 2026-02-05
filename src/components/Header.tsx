@@ -49,20 +49,20 @@ export function Header() {
               <Search className="search-icon" />
               <input
                 type="text"
-                placeholder="Rechercher un livre..."
+                placeholder="Search for a book..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="search-input"
-                aria-label="Rechercher un livre"
+                aria-label="Search for a book"
               />
             </div>
             <button type="submit" className="search-button">
-              Rechercher
+              Search
             </button>
           </form>
           <nav className="nav">
-            <Link to="/" className="nav-link" onClick={closeMenu}>Accueil</Link>
-            <Link to="/recherche-avancee" className="nav-link" onClick={closeMenu}>Recherche avancée</Link>
+            <Link to="/" className="nav-link" onClick={closeMenu}>Home</Link>
+            <Link to="/recherche-avancee" className="nav-link" onClick={closeMenu}>Advanced Search</Link>
           </nav>
         </div>
       </div>

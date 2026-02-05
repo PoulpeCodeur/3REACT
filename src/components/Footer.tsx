@@ -7,10 +7,10 @@ export function Footer() {
     <footer className="footer">
       <div className="footer-container">
         <p className="footer-text">
-          Bibliothèque OpenLibrary - Données fournies par OpenLibrary & Wikipedia
+          OpenLibrary Library - Data provided by OpenLibrary & Wikipedia
         </p>
         <p className="footer-copyright">
-          © {currentYear} Town Library - Projet 3WEBD
+          © {currentYear} Town Library - 3WEBD Project
         </p>
       </div>
     </footer>

@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { searchBooks } from '../services/openlibrary';
 import type { BookSearchResult } from '../types';
 import { Pagination } from '../components/Pagination';
@@ -33,7 +33,7 @@ export default function SearchPage() {
         setBooks(response.docs);
         setTotalResults(response.numFound);
       } catch (err) {
-        setError('Erreur lors de la recherche');
+        setError('Error during search');
         console.error(err);
       } finally {
         setLoading(false);
@@ -45,22 +45,22 @@ export default function SearchPage() {
 
   const totalPages = Math.min(Math.ceil(totalResults / resultsPerPage), maxPages);
 
-  const goToPage = (page: number) => {
+  const goToPage = useCallback((page: number) => {
     const newParams = new URLSearchParams(searchParams);
     newParams.set('page', page.toString());
     setSearchParams(newParams);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  }, [searchParams, setSearchParams]);
 
   return (
     <div className="search-page">
-      <h1>Résultats de recherche</h1>
-      <p>Recherche pour: <strong>{query}</strong></p>
+      <h1>Search Results</h1>
+      <p>Search for: <strong>{query}</strong></p>
 
       {error && <ErrorMessage message={error} />}
-      {loading && <p>Chargement...</p>}
+      {loading && <p>Loading...</p>}
 
-      {!loading && books.length === 0 && query && <p>Aucun résultat</p>}
+      {!loading && books.length === 0 && query && <p>No results</p>}
 
       {!loading && books.length > 0 && (
         <>

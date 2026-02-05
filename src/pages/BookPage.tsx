@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useCallback } from 'react';
 import { Link, useParams, useNavigate } from 'react-router';
 import { getAuthor, getWork } from '../services/openlibrary';
 import type { WorkDetail, WikiSummary } from '../types';
@@ -19,9 +19,9 @@ export default function BookPage() {
   const [wikiLoading, setWikiLoading] = useState(false);
   const [wikiError, setWikiError] = useState('');
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     if (!bookId) {
-      setError('Identifiant du livre invalide');
+      setError('Invalid book ID');
       setLoading(false);
       return;
     }
@@ -43,7 +43,7 @@ export default function BookPage() {
               const data = await getAuthor(a.author.key);
               return data.name || data.personal_name || null;
             } catch (e) {
-              console.error('Erreur fetch author', e);
+              console.error('Error fetching author', e);
               return null;
             }
           })
@@ -53,15 +53,15 @@ export default function BookPage() {
       }
     } catch (e) {
       console.error(e);
-      setError('Livre introuvable. Vérifiez l\'identifiant ou essayez de rechercher à nouveau.');
+      setError('Book not found. Check the ID or try searching again.');
     } finally {
       setLoading(false);
     }
-  };
+  }, [bookId]);
 
   useEffect(() => {
     fetchData();
-  }, [bookId]);
+  }, [fetchData]);
 
   const firstAuthor = authors[0];
 
@@ -84,11 +84,11 @@ export default function BookPage() {
         if (best) {
           setWiki(best);
         } else {
-          setWikiError('Infos Wikipedia indisponibles.');
+          setWikiError('Wikipedia info unavailable.');
         }
       } catch (err) {
         console.error('wikipedia fetch failed', err);
-        if (!cancelled) setWikiError('Infos Wikipedia indisponibles.');
+        if (!cancelled) setWikiError('Wikipedia info unavailable.');
       } finally {
         if (!cancelled) setWikiLoading(false);
       }
@@ -111,28 +111,28 @@ export default function BookPage() {
   const descriptionNode = useMemo(() => {
     if (!work) return null;
     const desc = work.description;
-    if (!desc) return <p>Pas de description disponible.</p>;
+    if (!desc) return <p>No description available.</p>;
     if (typeof desc === 'string') return <p>{desc}</p>;
     return <p>{desc.value}</p>;
   }, [work]);
 
   
-  if (loading) return <div className="loading">Chargement...</div>;
+  if (loading) return <div className="loading">Loading...</div>;
 
   if (error || !work) {
     return (
       <div className="book-page">
         <ErrorMessage 
-          message={error || 'Livre introuvable'} 
+          message={error || 'Book not found'} 
           onRetry={fetchData}
           variant="card"
         />
         <div className="error-actions">
           <Link to="/" className="btn btn--primary">
-            Retour à l'accueil
+            Back to home
           </Link>
           <Link to="/recherche-avancee" className="btn btn--ghost">
-            Recherche avancée
+            Advanced Search
           </Link>
         </div>
       </div>
@@ -144,9 +144,9 @@ export default function BookPage() {
       <div className="section-header">
         <button onClick={() => navigate(-1)} className="back-button">
           <ArrowLeft size={18} />
-          Retour
+          Back
         </button>
-        <h2 className="section-title">Détails du livre</h2>
+        <h2 className="section-title">Book Details</h2>
       </div>
 
       <section className="ol-section">
@@ -166,12 +166,12 @@ export default function BookPage() {
             <h1 className="book-title">{work.title}</h1>
 
             {authors.length > 0 && (
-              <p className="book-author">Par {authors.join(', ')}</p>
+              <p className="book-author">By {authors.join(', ')}</p>
             )}
 
             <div className="book-meta">
               {work.first_publish_date && (
-                <span>Publié : {work.first_publish_date}</span>
+                <span>Published: {work.first_publish_date}</span>
               )}
             </div>
 
@@ -194,7 +194,7 @@ export default function BookPage() {
                 target="_blank"
                 rel="noreferrer"
               >
-                Voir les éditions sur OpenLibrary
+                View editions on OpenLibrary
               </a>
             </div>
           </div>
@@ -207,7 +207,7 @@ export default function BookPage() {
             <h3 className="wiki-title">Wikipedia</h3>
 
             <div className="wiki-badges">
-              {wikiLoading && <span className="wiki-badge">Chargement…</span>}
+              {wikiLoading && <span className="wiki-badge">Loading…</span>}
 
               {!wikiLoading && wiki && (
                 <>
@@ -217,7 +217,7 @@ export default function BookPage() {
               )}
 
               {!wikiLoading && !wiki && (
-                <span className="wiki-badge">Indisponible</span>
+                <span className="wiki-badge">Unavailable</span>
               )}
             </div>
           </div>
@@ -239,7 +239,7 @@ export default function BookPage() {
               <div className="wiki-skel-thumb" />
               <div className="wiki-content">
                 <p className="wiki-muted">
-                  {wikiError || 'Infos Wikipedia indisponibles pour ce livre.'}
+                  {wikiError || 'Wikipedia info unavailable for this book.'}
                 </p>
               </div>
             </div>
@@ -267,7 +267,7 @@ export default function BookPage() {
                     target="_blank"
                     rel="noreferrer"
                   >
-                    Lire sur Wikipedia
+                    Read on Wikipedia
                   </a>
                 </div>
               </div>

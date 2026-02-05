@@ -25,14 +25,14 @@ interface RecentChangeCardProps {
 }
 
 export function RecentChangeCard({ change }: RecentChangeCardProps) {
-  const userName = change.author?.key.replace('/people/', '') || 'Utilisateur anonyme';
+  const userName = change.author?.key.replace('/people/', '') || 'Anonymous user';
 
   return (
     <div className="change-item">
       <div className="change-header">
         <span className="change-kind">{change.kind}</span>
         <span className="change-timestamp">
-          {new Date(change.timestamp).toLocaleDateString('fr-FR', {
+          {new Date(change.timestamp).toLocaleDateString('en-US', {
             day: 'numeric',
             month: 'long',
             year: 'numeric',
@@ -43,15 +43,15 @@ export function RecentChangeCard({ change }: RecentChangeCardProps) {
       </div>
       
       <div className="change-info">
-        <p className="change-user">Par : <strong>{userName}</strong></p>
+        <p className="change-user">By: <strong>{userName}</strong></p>
         {change.workTitle && (
           <p className="change-book-title">
-            Livre : <strong>{change.workTitle}</strong>
+            Book: <strong>{change.workTitle}</strong>
           </p>
         )}
         {change.authorName && (
           <p className="change-author-name">
-            Auteur : <strong>{change.authorName}</strong>
+            Author: <strong>{change.authorName}</strong>
           </p>
         )}
       </div>
@@ -61,7 +61,7 @@ export function RecentChangeCard({ change }: RecentChangeCardProps) {
           to={`/livre${change.workKey}`} 
           className="btn-view-book"
         >
-          Voir le livre <ArrowRight size={16} />
+          View book <ArrowRight size={16} />
         </Link>
       )}
       
@@ -72,7 +72,7 @@ export function RecentChangeCard({ change }: RecentChangeCardProps) {
       <div className="change-details">
         {change.changes.length > 3 && (
           <span className="change-more">
-            +{change.changes.length - 3} de plus
+            +{change.changes.length - 3} more
           </span>
         )}
       </div>

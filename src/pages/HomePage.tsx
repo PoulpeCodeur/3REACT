@@ -1,7 +1,7 @@
 import "../styles/HomePage.css";
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { searchBooks, getRecentChanges, getWork, getAuthor } from "../services/openlibrary";
 import type { BookSearchResult, RecentChange } from "../types";
 import { BookCard } from "../components/BookCard";
@@ -22,7 +22,7 @@ export function HomePage() {
   const [recentChanges, setRecentChanges] = useState<ChangeWithDetails[]>([]);
   const [changeType, setChangeType] = useState<string>('add-book');
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
@@ -52,11 +52,11 @@ export function HomePage() {
                   const authorData = await getAuthor(authorKey);
                   detailedChange.authorName = authorData.name;
                 } catch (err) {
-                  console.error('Erreur récupération auteur:', err);
+                  console.error('Error fetching author:', err);
                 }
               }
             } catch (err) {
-              console.error('Erreur récupération work:', err);
+              console.error('Error fetching work:', err);
             }
           }
           
@@ -65,7 +65,7 @@ export function HomePage() {
               const authorData = await getAuthor(authorChange.key.replace('/authors/', ''));
               detailedChange.authorName = authorData.name;
             } catch (err) {
-              console.error('Erreur récupération auteur:', err);
+              console.error('Error fetching author:', err);
             }
           }
           
@@ -79,29 +79,29 @@ export function HomePage() {
       
       setRecentChanges(changesWithDetails);
     } catch (err) {
-      setError("Erreur lors du chargement des données");
+      setError("Error loading data");
     } finally {
       setLoading(false);
     }
-  };
+  }, [changeType]);
 
   useEffect(() => {
     fetchData();
-  }, [changeType]);
+  }, [fetchData]);
 
   return (
     <div className="home-page">
       {loading ? (
-        <div className="loading">Chargement...</div>
+        <div className="loading">Loading...</div>
       ) : error ? (
         <ErrorMessage message={error} onRetry={fetchData} variant="card" />
       ) : (
         <>
           <section className="section">
             <div className="section-header">
-              <h2 className="section-title">Livres à découvrir</h2>
+              <h2 className="section-title">Books to Discover</h2>
               <Link to="/recherche-avancee" className="section-link">
-                Voir plus <ArrowRight size={16} />
+                See more <ArrowRight size={16} />
               </Link>
             </div>
             <div className="books-grid">
@@ -112,10 +112,10 @@ export function HomePage() {
           </section>
           <section className="section">
             <div className="section-header">
-              <h2 className="section-title">Changements récents</h2>
+              <h2 className="section-title">Recent Changes</h2>
               <div className="filter-container">
                 <label htmlFor="change-type-filter" className="filter-label">
-                  Type :
+                  Type:
                 </label>
                 <select
                   id="change-type-filter"
@@ -123,11 +123,11 @@ export function HomePage() {
                   onChange={(e) => setChangeType(e.target.value)}
                   className="filter-select"
                 >
-                  <option value="">Tous</option>
-                  <option value="add-book">Ajout de livre</option>
-                  <option value="edit-book">Modification de livre</option>
-                  <option value="add-cover">Ajout de couverture</option>
-                  <option value="merge-authors">Fusion d'auteurs</option>
+                  <option value="">All</option>
+                  <option value="add-book">Book Addition</option>
+                  <option value="edit-book">Book Modification</option>
+                  <option value="add-cover">Cover Addition</option>
+                  <option value="merge-authors">Author Merge</option>
                 </select>
               </div>
             </div>
