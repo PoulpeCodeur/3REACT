@@ -195,8 +195,61 @@
 }
 
 
+@media (max-width: 1024px) {
+  .search-page {
+    padding: 1.5rem;
+  }
+
+  .form-row {
+    gap: 1rem;
+  }
+}
+
 @media (max-width: 768px) {
   .search-page {
     padding: 1rem;
+  }
+
+  .search-page h1 {
+    font-size: 1.6rem;
+  }
+
+  .results-count {
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .search-page {
+    padding: 0.75rem;
+  }
+
+  .search-page h1 {
+    font-size: 1.4rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .search-page > p {
+    font-size: 0.85rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .advanced-form {
+    padding: 1rem;
+    gap: 1rem;
+  }
+
+  .form-help {
+    font-size: 0.85rem;
+    padding: 0.75rem;
+  }
+
+  .field__label {
+    font-size: 0.85rem;
+  }
+
+  .field__hint {
+    font-size: 0.75rem;
   }
 }
