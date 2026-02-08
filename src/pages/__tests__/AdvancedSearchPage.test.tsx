@@ -42,7 +42,7 @@ function renderWithRouter(initialEntry: string) {
 }
 
 describe("AdvancedSearchPage", () => {
-  it("soumettre le formulaire met à jour URL et appelle advancedSearch avec les bons paramètres", async () => {
+  it("submitting the form updates URL and calls advancedSearch with correct parameters", async () => {
     const user = userEvent.setup();
 
     (advancedSearch as unknown as ReturnType<typeof vi.fn>).mockResolvedValue({
@@ -87,7 +87,7 @@ describe("AdvancedSearchPage", () => {
     expect(screen.getByText("The Hobbit")).toBeInTheDocument();
   });
 
-  it("affiche pagination selon numFound", async () => {
+  it("displays pagination based on numFound", async () => {
     (advancedSearch as unknown as ReturnType<typeof vi.fn>).mockResolvedValue({
       docs: [
         { key: "/works/1", title: "Book A" },
@@ -119,7 +119,7 @@ describe("AdvancedSearchPage", () => {
     expect(screen.getByTestId("pagination")).toHaveTextContent("page 1 / 2");
   });
 
-  it("affiche une erreur si advancedSearch échoue", async () => {
+  it("displays an error if advancedSearch fails", async () => {
     (advancedSearch as unknown as ReturnType<typeof vi.fn>).mockRejectedValue(
       new Error("boom")
     );

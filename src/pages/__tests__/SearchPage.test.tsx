@@ -41,7 +41,7 @@ function renderWithRouter(initialEntry: string) {
 }
 
 describe("SearchPage", () => {
-  it("fetch et affiche les résultats quand q est présent", async () => {
+  it("fetches and displays results when q is present", async () => {
     (searchBooks as unknown as ReturnType<typeof vi.fn>).mockResolvedValue({
       docs: [
         { key: "/works/1", title: "Harry Potter 1" },
@@ -70,7 +70,7 @@ describe("SearchPage", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
-  it("affiche une erreur si searchBooks échoue", async () => {
+  it("displays an error if searchBooks fails", async () => {
     (searchBooks as unknown as ReturnType<typeof vi.fn>).mockRejectedValue(
       new Error("boom")
     );
@@ -88,7 +88,7 @@ describe("SearchPage", () => {
     expect(screen.queryByTestId("book-card")).not.toBeInTheDocument();
   });
 
-  it("n'appelle pas searchBooks si q est vide", async () => {
+  it("does not call searchBooks if q is empty", async () => {
     renderWithRouter("/search?q=");
 
     expect(searchBooks).not.toHaveBeenCalled();

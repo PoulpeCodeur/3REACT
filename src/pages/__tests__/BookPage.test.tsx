@@ -48,7 +48,7 @@ function renderBookPage(initialEntry: string) {
 }
 
 describe("BookPage", () => {
-  it("affiche une erreur si bookId est absent (sécurité/qualité)", async () => {
+  it("displays an error if bookId is missing (security/quality)", async () => {
     renderBookPage("/book");
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Invalid book ID");
@@ -57,7 +57,7 @@ describe("BookPage", () => {
     expect(getAuthor).not.toHaveBeenCalled();
   });
 
-  it("charge le work, les auteurs, et affiche Wikipedia quand bookId est valide", async () => {
+  it("loads work, authors, and displays Wikipedia when bookId is valid", async () => {
     (getWork as unknown as ReturnType<typeof vi.fn>).mockResolvedValue({
       title: "The Hobbit",
       covers: [123],
@@ -98,7 +98,7 @@ describe("BookPage", () => {
     expect(screen.getByText(/The Hobbit is a children's fantasy novel/i)).toBeInTheDocument();
   });
 
-  it("affiche 'Book not found' si getWork échoue et Retry relance le fetch", async () => {
+  it("displays 'Book not found' if getWork fails and Retry refetches", async () => {
     const user = userEvent.setup();
 
     (getWork as unknown as ReturnType<typeof vi.fn>)
