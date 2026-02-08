@@ -1,73 +1,189 @@
-# React + TypeScript + Vite
+# 3REACT Book Discovery App
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Une application React pour découvrir et rechercher des livres en utilisant les API OpenLibrary et Wikipedia.
 
-Currently, two official plugins are available:
+## Fonctionnalités
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- **Recherche simple** de livres
+- **Recherche avancée** avec filtres
+- **Pages détaillées** pour chaque livre
+- **Design responsive** 
+- **Tests unitaires** avec Vitest
+- **Construction moderne** avec Vite et React 19
 
-## React Compiler
+## Prérequis
 
-The React Compiler is currently not compatible with SWC. See [this issue](https://github.com/vitejs/vite-plugin-react/issues/428) for tracking the progress.
+Avant de commencer, assurez-vous d'avoir installé :
 
-## Expanding the ESLint configuration
+- **Node.js** 
+- **npm** ou **yarn** (npm est inclus avec Node.js)
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Vérifiez votre installation :
+```bash
+node --version
+npm --version
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Installation
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+### Cloner le projet
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+git clone <url-du-repo>
+cd 3REACT
 ```
+
+### Installer les dépendances
+
+```bash
+npm install
+```
+
+Cela installera toutes les dépendances nécessaires listées dans `package.json`.
+
+## Lancer le projet
+
+### Mode développement
+
+Pour démarrer le serveur de développement :
+
+```bash
+npm run dev
+```
+
+Le serveur démarre généralement sur `http://localhost:5173`
+
+### Build pour la production
+
+Pour compiler le projet pour la production :
+
+```bash
+npm run build
+```
+
+Les fichiers compilés seront dans le dossier `dist/`
+
+### Prévisualisation du build
+
+Pour prévisualiser le build de production en local :
+
+```bash
+npm run preview
+```
+
+## Tests
+
+### Lancer les tests en mode watch
+
+```bash
+npm run test
+```
+
+### Lancer les tests une seule fois
+
+```bash
+npm run test:run
+```
+
+### Interface UI pour les tests
+
+```bash
+npm run test:ui
+```
+
+### Vérifier la couverture de tests
+
+```bash
+npm run test:coverage
+```
+
+## Linting
+
+Vérifier la qualité du code avec ESLint :
+
+```bash
+npm run lint
+```
+
+## Structure du projet
+
+```
+src/
+├── app/
+│   ├── providers.tsx      # Providers React
+│   └── router.tsx         # Configuration des routes
+├── pages/
+│   ├── HomePage.tsx       # Page d'accueil
+│   ├── SearchPage.tsx     # Recherche simple
+│   ├── AdvancedSearchPage.tsx  # Recherche avancée
+│   ├── BookPage.tsx       # Détails du livre
+│   ├── NotFoundPage.tsx   # Page 404
+│   └── layout/
+│       └── Layout.tsx     # Layout principal
+├── components/
+│   ├── BookCard.tsx       # Carte livre
+│   ├── Pagination.tsx     # Pagination
+│   ├── Header.tsx         # En-tête
+│   ├── Footer.tsx         # Pied de page
+│   └── ...
+├── services/
+│   ├── openlibrary.ts     # API OpenLibrary
+│   └── wikipedia.ts       # API Wikipedia
+├── styles/
+│   └── *.css              # Fichiers CSS
+└── types/
+    └── index.ts           # Types TypeScript
+```
+
+## Stack technique
+
+- **React** 19.2.0 - Bibliothèque UI
+- **TypeScript** - Langage typé
+- **Vite** - Bundler et serveur dev
+- **React Router** - Routage
+- **TanStack Query** - Gestion des données async
+- **Axios** - Client HTTP
+- **Vitest** - Framework de test
+- **ESLint** - Linter de code
+
+## Dépendances principales
+
+- `react` et `react-dom` - Framework React
+- `react-router` - Routage des pages
+- `@tanstack/react-query` - Gestion des requêtes API
+- `axios` - Client HTTP pour les appels API
+- `lucide-react` - Bibliothèque d'icônes
+
+## Premiers pas
+
+1. **Installer les dépendances**
+   ```bash
+   npm install
+   ```
+
+2. **Lancer le serveur de développement**
+   ```bash
+   npm run dev
+   ```
+
+3. **Ouvrir dans le navigateur**
+   Visitez `http://localhost:5173`
+
+4. **Commencer à développer**
+   Les modifications sont appliquées en temps réel avec le hot-reload
+
+## Commandes disponibles
+
+| Commande | Description |
+|----------|-------------|
+| `npm run dev` | Lance le serveur de développement |
+| `npm run test` | Lance les tests en mode watch |
+| `npm run test:run` | Lance les tests une seule fois |
+| `npm run test:ui` | Affiche l'interface UI des tests |
+| `npm run test:coverage` | Affiche la couverture des tests |
+
+## Support
+
+En cas de problème :
+1. Vérifiez que vous avez la bonne version de Node.js
+2. Supprimez `node_modules/` et `package-lock.json`, puis exécutez `npm install`
