@@ -2,7 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MemoryRouter, Routes, Route } from "react-router";
 
-import SearchPage from "../SearchPage";
+import SearchPage from "../../pages/SearchPage";
 import { searchBooks } from "../../services/openlibrary";
 
 vi.mock("../../services/openlibrary", () => ({

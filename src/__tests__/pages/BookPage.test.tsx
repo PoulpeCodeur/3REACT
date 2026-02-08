@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MemoryRouter, Routes, Route } from "react-router";
 
-import BookPage from "../BookPage";
+import BookPage from "../../pages/BookPage";
 import { getWork, getAuthor } from "../../services/openlibrary";
 
 vi.mock("../../services/openlibrary", () => ({
